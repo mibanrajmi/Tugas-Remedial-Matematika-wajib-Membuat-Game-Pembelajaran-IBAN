@@ -1,0 +1,1395 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FC 27: Tactical Math Academy - Faktorial, Permutasi & Kombinasi</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Rajdhani (Sport/Gaming Header) & Inter (Body) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Rajdhani:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome untuk Ikon Sepak Bola & UI -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Tone.js untuk Efek Suara Stadion & UI -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        sport: ['Rajdhani', 'sans-serif'],
+                    },
+                    colors: {
+                        fcDark: '#090d16',
+                        fcCard: '#111827',
+                        fcAccent: '#00ff87', // Neon Pitch Green
+                        fcGold: '#fbbf24',   // FUT Gold
+                        fcCyan: '#38bdf8',   // Tactical Blue
+                        fcDanger: '#ef4444'
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 3s ease-in-out infinite',
+                        'goal-pop': 'goalPop 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards'
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-6px)' },
+                        },
+                        goalPop: {
+                            '0%': { transform: 'scale(0.5)', opacity: '0' },
+                            '70%': { transform: 'scale(1.1)', opacity: '1' },
+                            '100%': { transform: 'scale(1)', opacity: '1' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #090d16;
+            background-image: 
+                radial-gradient(circle at 15% 15%, rgba(0, 255, 135, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 85% 85%, rgba(56, 189, 248, 0.08) 0%, transparent 40%);
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+
+        /* Tekstur Lapangan Rumput Taktik */
+        .pitch-bg {
+            background-color: #064e3b;
+            background-image: 
+                linear-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.07) 1px, transparent 1px),
+                repeating-linear-gradient(90deg, #065f46, #065f46 40px, #047857 40px, #047857 80px);
+            background-size: 40px 40px, 40px 40px, 100% 100%;
+        }
+
+        /* Kartu Pemain Gaya FC Ultimate Team */
+        .fut-card {
+            background: linear-gradient(145deg, #292524 0%, #1c1917 45%, #451a03 100%);
+            border: 2px solid #fbbf24;
+            box-shadow: 0 10px 25px -5px rgba(251, 191, 36, 0.25);
+            clip-path: polygon(10% 0%, 90% 0%, 100% 12%, 100% 88%, 50% 100%, 0% 88%, 0% 12%);
+            transition: all 0.3s ease;
+        }
+        .fut-card:hover {
+            transform: translateY(-5px) scale(1.03);
+            box-shadow: 0 15px 30px -5px rgba(251, 191, 36, 0.45);
+        }
+
+        .fut-card-unlocked {
+            background: linear-gradient(145deg, #064e3b 0%, #0f172a 50%, #0284c7 100%);
+            border: 2px solid #00ff87;
+            box-shadow: 0 0 20px rgba(0, 255, 135, 0.3);
+        }
+
+        /* Glassmorphism Panel */
+        .glass-panel {
+            background: rgba(17, 24, 39, 0.75);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #090d16; }
+        ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #00ff87; }
+
+        /* Animasi Bola Penalti */
+        @keyframes shootCenter {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(0, -145px) scale(0.48); }
+        }
+        @keyframes shootLeft {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(-110px, -140px) scale(0.48); }
+        }
+        @keyframes shootRight {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(110px, -140px) scale(0.48); }
+        }
+        .anim-shoot-left { animation: shootLeft 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+        .anim-shoot-right { animation: shootRight 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+        .anim-shoot-center { animation: shootCenter 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-fcAccent selection:text-fcDark">
+
+    <!-- Top Navigation Bar (FC 27 Career Mode Header) -->
+    <header class="sticky top-0 z-50 glass-panel border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 md:h-20">
+                <!-- Logo Klub / Game -->
+                <div class="flex items-center space-x-3 cursor-pointer" onclick="switchTab('tujuan')">
+                    <div class="w-10 h-10 md:w-11 md:h-11 rounded-xl bg-gradient-to-br from-fcAccent to-emerald-600 flex items-center justify-center text-fcDark font-sport font-extrabold text-xl shadow-lg shadow-fcAccent/20">
+                        FC27
+                    </div>
+                    <div>
+                        <h1 class="font-sport font-extrabold text-lg md:text-2xl tracking-wider uppercase text-white leading-none">
+                            Tactical <span class="text-fcAccent">Math</span>
+                        </h1>
+                        <p class="text-[11px] text-slate-400 font-medium tracking-widest uppercase">Kaidah Pencacahan • Kelas XII</p>
+                    </div>
+                </div>
+
+                <!-- Status Bar Manajer (Rating & Audio Toggle) -->
+                <div class="flex items-center space-x-3 md:space-x-5">
+                    <div class="hidden sm:flex items-center bg-slate-900/90 border border-slate-700/80 rounded-full px-3.5 py-1.5 space-x-2">
+                        <i class="fa-solid fa-trophy text-fcGold text-sm"></i>
+                        <span class="text-xs text-slate-400">OVR Manajer:</span>
+                        <span id="header-ovr" class="font-sport font-bold text-base text-fcAccent">75</span>
+                    </div>
+
+                    <button id="sound-toggle" onclick="toggleAudio()" class="p-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 transition border border-slate-700" title="Suara Stadion">
+                        <i id="sound-icon" class="fa-solid fa-volume-high text-fcAccent"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 4 Tab Navigasi Utama (Wajib Sesuai Kurikulum Game) -->
+            <nav class="flex space-x-1 sm:space-x-2 overflow-x-auto pb-2 pt-1 no-scrollbar" aria-label="Menu Utama">
+                <button onclick="switchTab('tujuan')" id="nav-tujuan" class="nav-btn flex-1 min-w-[135px] flex items-center justify-center space-x-2 px-3 py-2.5 rounded-xl font-sport font-bold text-sm md:text-base tracking-wide uppercase transition-all bg-fcAccent text-fcDark shadow-lg shadow-fcAccent/20">
+                    <i class="fa-solid fa-clipboard-check"></i>
+                    <span>1. Tujuan</span>
+                </button>
+                <button onclick="switchTab('materi')" id="nav-materi" class="nav-btn flex-1 min-w-[135px] flex items-center justify-center space-x-2 px-3 py-2.5 rounded-xl font-sport font-bold text-sm md:text-base tracking-wide uppercase transition-all bg-slate-800/70 text-slate-300 hover:bg-slate-800">
+                    <i class="fa-solid fa-chalkboard-user"></i>
+                    <span>2. Materi Taktik</span>
+                </button>
+                <button onclick="switchTab('latsol')" id="nav-latsol" class="nav-btn flex-1 min-w-[135px] flex items-center justify-center space-x-2 px-3 py-2.5 rounded-xl font-sport font-bold text-sm md:text-base tracking-wide uppercase transition-all bg-slate-800/70 text-slate-300 hover:bg-slate-800">
+                    <i class="fa-solid fa-futbol"></i>
+                    <span>3. Matchday (Latsol)</span>
+                </button>
+                <button onclick="switchTab('refleksi')" id="nav-refleksi" class="nav-btn flex-1 min-w-[135px] flex items-center justify-center space-x-2 px-3 py-2.5 rounded-xl font-sport font-bold text-sm md:text-base tracking-wide uppercase transition-all bg-slate-800/70 text-slate-300 hover:bg-slate-800">
+                    <i class="fa-solid fa-microphone-lines"></i>
+                    <span>4. Refleksi</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-8">
+
+        <!-- ===================================================================== -->
+        <!-- UNSUR 1: TUJUAN PEMBELAJARAN (KICK-OFF / BRIEFING PELATIH)            -->
+        <!-- ===================================================================== -->
+        <section id="section-tujuan" class="tab-section space-y-6 animate-fadeIn">
+            <!-- Hero Banner Briefing Ruang Ganti -->
+            <div class="relative overflow-hidden rounded-3xl glass-panel border border-emerald-500/30 p-6 md:p-10">
+                <div class="absolute -right-16 -top-16 w-64 h-64 bg-fcAccent/10 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    <div class="lg:col-span-8 space-y-4">
+                        <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-fcAccent/15 border border-fcAccent/40 text-fcAccent text-xs font-bold uppercase tracking-wider">
+                            <span class="w-2 h-2 rounded-full bg-fcAccent animate-ping"></span>
+                            <span>Locker Room Briefing • Musim 2026/2027</span>
+                        </div>
+                        <h2 class="font-sport font-extrabold text-3xl sm:text-4xl md:text-5xl text-white uppercase leading-tight">
+                            Selamat Datang, <span class="text-transparent bg-clip-text bg-gradient-to-r from-fcAccent to-fcCyan">Manajer Muda!</span>
+                        </h2>
+                        <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                            Di dunia sepak bola modern ala <strong>FC 27</strong>, kemenangan tidak hanya ditentukan oleh kecepatan lari pemain, tetapi juga <strong>analisis probabilitas dan kombinasi taktik</strong>. Sebagai pelatih kepala baru, kamu harus menguasai konsep <em>Faktorial, Permutasi, dan Kombinasi</em> untuk menyusun strategi juara!
+                        </p>
+                        
+                        <!-- Input Nama Manajer -->
+                        <div class="pt-2 flex flex-col sm:flex-row gap-3 max-w-md">
+                            <input type="text" id="manager-name-input" placeholder="Masukkan Nama Manajer / Siswa..." 
+                                class="flex-1 bg-slate-900/90 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-fcAccent transition"
+                                onchange="updateManagerName(this.value)">
+                            <button onclick="switchTab('materi')" class="px-6 py-3 rounded-xl bg-gradient-to-r from-fcAccent to-emerald-500 hover:from-emerald-400 hover:to-fcAccent text-fcDark font-sport font-extrabold text-base uppercase tracking-wider shadow-lg shadow-fcAccent/25 transition flex items-center justify-center space-x-2">
+                                <span>Mulai Briefing Taktik</span>
+                                <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Kartu Profil Manajer -->
+                    <div class="lg:col-span-4 flex justify-center">
+                        <div class="fut-card w-56 p-5 text-center relative">
+                            <div class="flex justify-between items-start text-fcGold font-sport font-extrabold">
+                                <div class="text-left leading-none">
+                                    <span class="text-3xl block" id="card-ovr">75</span>
+                                    <span class="text-xs tracking-widest">MGR</span>
+                                </div>
+                                <span class="text-xs px-2 py-0.5 bg-fcGold/20 rounded border border-fcGold/40">PRO</span>
+                            </div>
+                            <div class="my-3 w-20 h-20 mx-auto rounded-full bg-slate-800 border-2 border-fcGold flex items-center justify-center text-3xl text-fcGold shadow-inner">
+                                <i class="fa-solid fa-user-tie"></i>
+                            </div>
+                            <h3 id="display-manager-name" class="font-sport font-bold text-xl text-white uppercase tracking-wide truncate border-b border-fcGold/30 pb-1">
+                                COACH GARUDA
+                            </h3>
+                            <div class="grid grid-cols-3 gap-1 mt-3 text-xs font-sport">
+                                <div><span class="text-slate-400 block">FAK</span><span class="font-bold text-fcAccent">99</span></div>
+                                <div><span class="text-slate-400 block">PRM</span><span class="font-bold text-fcCyan">95</span></div>
+                                <div><span class="text-slate-400 block">KMB</span><span class="font-bold text-fcGold">97</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3 Target Capaian Pembelajaran -->
+            <div>
+                <h3 class="font-sport font-bold text-xl md:text-2xl text-white uppercase tracking-wide mb-4 flex items-center space-x-2">
+                    <i class="fa-solid fa-bullseye text-fcAccent"></i>
+                    <span>Target Capaian Pembelajaran (Match Objectives)</span>
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                    <!-- Objective 1 -->
+                    <div class="glass-panel rounded-2xl p-6 border-t-4 border-fcAccent hover:border-opacity-100 transition">
+                        <div class="w-12 h-12 rounded-xl bg-fcAccent/15 text-fcAccent flex items-center justify-center text-xl mb-4">
+                            <i class="fa-solid fa-list-ol"></i>
+                        </div>
+                        <span class="text-xs font-bold text-fcAccent uppercase tracking-wider">Misi 01 • Notasi Faktorial</span>
+                        <h4 class="font-sport font-bold text-xl text-white mt-1 mb-2">Menyusun Urutan Penalti</h4>
+                        <p class="text-slate-400 text-sm leading-relaxed">
+                            Siswa mampu memahami konsep notasi faktorial (<code class="text-fcAccent font-bold">n!</code>) dan menghitung banyaknya cara menyusun seluruh anggota tim secara berurutan tanpa pengulangan.
+                        </p>
+                    </div>
+
+                    <!-- Objective 2 -->
+                    <div class="glass-panel rounded-2xl p-6 border-t-4 border-fcCyan hover:border-opacity-100 transition">
+                        <div class="w-12 h-12 rounded-xl bg-fcCyan/15 text-fcCyan flex items-center justify-center text-xl mb-4">
+                            <i class="fa-solid fa-crown"></i>
+                        </div>
+                        <span class="text-xs font-bold text-fcCyan uppercase tracking-wider">Misi 02 • Permutasi</span>
+                        <h4 class="font-sport font-bold text-xl text-white mt-1 mb-2">Menentukan Jabatan Spesifik</h4>
+                        <p class="text-slate-400 text-sm leading-relaxed">
+                            Siswa mampu menganalisis masalah kaidah pencacahan yang <strong>memperhatikan urutan</strong> (<code class="text-fcCyan font-bold">P(n,r)</code>), seperti penunjukan Kapten, Wakil Kapten, dan Eksekutor Bola Mati.
+                        </p>
+                    </div>
+
+                    <!-- Objective 3 -->
+                    <div class="glass-panel rounded-2xl p-6 border-t-4 border-fcGold hover:border-opacity-100 transition">
+                        <div class="w-12 h-12 rounded-xl bg-fcGold/15 text-fcGold flex items-center justify-center text-xl mb-4">
+                            <i class="fa-solid fa-users-line"></i>
+                        </div>
+                        <span class="text-xs font-bold text-fcGold uppercase tracking-wider">Misi 03 • Kombinasi</span>
+                        <h4 class="font-sport font-bold text-xl text-white mt-1 mb-2">Memilih Skuad Starting XI</h4>
+                        <p class="text-slate-400 text-sm leading-relaxed">
+                            Siswa mampu membedakan serta menghitung pemilihan kelompok yang <strong>tidak memperhatikan urutan</strong> (<code class="text-fcGold font-bold">C(n,r)</code>), seperti memilih 3 gelandang dari 7 pemain cadangan.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- UNSUR 2: MATERI PEMBELAJARAN (TACTICAL BOARD / PAPAN TAKTIK)          -->
+        <!-- ===================================================================== -->
+        <section id="section-materi" class="tab-section hidden space-y-6">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <h2 class="font-sport font-extrabold text-3xl text-white uppercase tracking-wide">
+                        <i class="fa-solid fa-chalkboard text-fcAccent mr-2"></i>Papan Taktik Interaktif
+                    </h2>
+                    <p class="text-slate-400 text-sm">Pelajari konsep matematika lewat simulasi strategi sepak bola sebelum turun bertanding.</p>
+                </div>
+
+                <!-- Sub-Tab Materi -->
+                <div class="inline-flex p-1.5 rounded-2xl bg-slate-900 border border-slate-800 self-start">
+                    <button onclick="switchSubMateri('faktorial')" id="sub-btn-faktorial" class="sub-materi-btn px-4 py-2 rounded-xl font-sport font-bold text-sm uppercase transition bg-fcAccent text-fcDark">
+                        1. Faktorial (n!)
+                    </button>
+                    <button onclick="switchSubMateri('permutasi')" id="sub-btn-permutasi" class="sub-materi-btn px-4 py-2 rounded-xl font-sport font-bold text-sm uppercase transition text-slate-400 hover:text-white">
+                        2. Permutasi P(n,r)
+                    </button>
+                    <button onclick="switchSubMateri('kombinasi')" id="sub-btn-kombinasi" class="sub-materi-btn px-4 py-2 rounded-xl font-sport font-bold text-sm uppercase transition text-slate-400 hover:text-white">
+                        3. Kombinasi C(n,r)
+                    </button>
+                </div>
+            </div>
+
+            <!-- KONTEN SUB-MATERI 1: FAKTORIAL -->
+            <div id="materi-faktorial" class="sub-materi-content grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-7 glass-panel rounded-3xl p-6 md:p-8 space-y-5">
+                    <div class="flex items-center space-x-3">
+                        <span class="px-3 py-1 rounded-lg bg-fcAccent/20 text-fcAccent font-sport font-bold text-sm">KONSEP DASAR</span>
+                        <h3 class="font-sport font-bold text-2xl text-white uppercase">Faktorial (<span class="text-fcAccent">n!</span>)</h3>
+                    </div>
+                    <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                        <strong>Faktorial</strong> dari bilangan asli <code class="text-fcAccent">n</code> (dilambangkan dengan <code class="text-fcAccent">n!</code>) adalah hasil perkalian semua bilangan bulat positif dari <code class="text-fcAccent">1</code> sampai dengan <code class="text-fcAccent">n</code>.
+                    </p>
+                    <div class="p-4 rounded-2xl bg-slate-900/90 border border-slate-700 font-mono text-center">
+                        <p class="text-fcAccent text-base sm:text-lg font-bold">n! = n × (n - 1) × (n - 2) × ... × 3 × 2 × 1</p>
+                        <p class="text-xs text-slate-400 mt-1">Catatan khusus: 0! = 1 dan 1! = 1</p>
+                    </div>
+                    <div class="bg-emerald-950/40 border border-emerald-500/30 rounded-2xl p-4 space-y-2">
+                        <h4 class="font-sport font-bold text-fcAccent uppercase text-base flex items-center gap-2">
+                            <i class="fa-solid fa-futbol"></i> Studi Kasus FC 27: Urutan Penendang Penalti
+                        </h4>
+                        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                            Pertandingan berakhir imbang dan berlanjut ke babak adu penalti! Pelatih memilih <strong>5 pemain inti</strong> (Mbappé, Bellingham, Vinícius, Valverde, Rodrygo) untuk menjadi algojo penalti ke-1 hingga ke-5. Berapa banyak susunan urutan penendang yang bisa dibuat?
+                        </p>
+                        <ul class="text-xs text-slate-300 space-y-1 pl-4 list-disc">
+                            <li>Penendang ke-1: bisa dipilih dari <strong>5</strong> pemain.</li>
+                            <li>Penendang ke-2: sisa <strong>4</strong> pemain.</li>
+                            <li>Penendang ke-3: sisa <strong>3</strong> pemain, dst.</li>
+                            <li>Total susunan = <strong class="text-fcAccent">5! = 5 × 4 × 3 × 2 × 1 = 120 urutan</strong>.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Simulasi Interaktif Faktorial -->
+                <div class="lg:col-span-5 pitch-bg rounded-3xl p-6 border-2 border-emerald-400/30 flex flex-col justify-between shadow-xl">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="bg-black/60 backdrop-blur px-3 py-1 rounded-full text-xs font-bold text-fcAccent uppercase">
+                                <i class="fa-solid fa-sliders mr-1"></i> Simulator Algojo Penalti
+                            </span>
+                        </div>
+                        <label class="block text-sm font-bold text-white mb-2">
+                            Jumlah Pemain Algojo (<span id="sim-fak-n-val" class="text-fcAccent text-lg">5</span> Pemain):
+                        </label>
+                        <input type="range" id="sim-fak-slider" min="1" max="8" value="5" oninput="updateFaktorialSim(this.value)"
+                            class="w-full accent-fcAccent cursor-pointer h-2 bg-slate-900 rounded-lg">
+                        
+                        <!-- Visualisasi Jersey Pemain -->
+                        <div id="sim-fak-jerseys" class="flex flex-wrap justify-center gap-2 my-5"></div>
+                    </div>
+
+                    <div class="bg-slate-950/90 backdrop-blur rounded-2xl p-4 border border-emerald-500/40 text-center space-y-1">
+                        <p class="text-xs text-slate-400 uppercase tracking-wider">Perhitungan Taktik:</p>
+                        <p id="sim-fak-formula" class="font-mono text-xs sm:text-sm text-emerald-300 break-words">5! = 5 × 4 × 3 × 2 × 1</p>
+                        <p class="font-sport font-extrabold text-3xl text-fcAccent pt-1">
+                            <span id="sim-fak-result">120</span> <span class="text-sm font-normal text-white">Susunan</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- KONTEN SUB-MATERI 2: PERMUTASI -->
+            <div id="materi-permutasi" class="sub-materi-content hidden grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-7 glass-panel rounded-3xl p-6 md:p-8 space-y-5">
+                    <div class="flex items-center space-x-3">
+                        <span class="px-3 py-1 rounded-lg bg-fcCyan/20 text-fcCyan font-sport font-bold text-sm">URUTAN DIPERHATIKAN</span>
+                        <h3 class="font-sport font-bold text-2xl text-white uppercase">Permutasi (<span class="text-fcCyan">P(n, r)</span>)</h3>
+                    </div>
+                    <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                        <strong>Permutasi</strong> adalah penyusunan <code class="text-fcCyan">r</code> unsur yang diambil dari <code class="text-fcCyan">n</code> unsur yang tersedia dengan <strong>MEMPERHATIKAN URUTAN</strong>. Jika posisinya ditukar (misal: A jadi Kapten & B jadi Wakil vs B jadi Kapten & A jadi Wakil), maka dianggap <strong>susunan yang berbeda</strong>.
+                    </p>
+                    <div class="p-4 rounded-2xl bg-slate-900/90 border border-slate-700 font-mono text-center">
+                        <p class="text-fcCyan text-base sm:text-lg font-bold">P(n, r) = n! / (n - r)!</p>
+                        <p class="text-xs text-slate-400 mt-1">Syarat: r ≤ n (Kata kunci: jabatan, peringkat, ketua/wakil, juara 1-2-3)</p>
+                    </div>
+                    <div class="bg-sky-950/40 border border-sky-500/30 rounded-2xl p-4 space-y-2">
+                        <h4 class="font-sport font-bold text-fcCyan uppercase text-base flex items-center gap-2">
+                            <i class="fa-solid fa-crown"></i> Studi Kasus FC 27: Kapten, Wakil & Eksekutor
+                        </h4>
+                        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                            Dari <strong>6 pemain senior</strong> di lapangan, manajer harus menunjuk <strong>3 peran berbeda</strong>: Kapten Tim, Wakil Kapten, dan Eksekutor Free Kick Utama. Berapa banyak cara penunjukan tersebut?
+                        </p>
+                        <p class="text-xs text-slate-300">
+                            Karena tiap posisi punya tugas berbeda (urutan diperhatikan), gunakan Permutasi: <br>
+                            <strong class="text-fcCyan">P(6, 3) = 6! / (6 - 3)! = 6! / 3! = 6 × 5 × 4 = 120 cara</strong>.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Simulasi Interaktif Permutasi -->
+                <div class="lg:col-span-5 pitch-bg rounded-3xl p-6 border-2 border-sky-400/30 flex flex-col justify-between shadow-xl">
+                    <div class="space-y-4">
+                        <span class="bg-black/60 backdrop-blur px-3 py-1 rounded-full text-xs font-bold text-fcCyan uppercase">
+                            <i class="fa-solid fa-sliders mr-1"></i> Simulator Jabatan Tim P(n, r)
+                        </span>
+                        
+                        <div>
+                            <div class="flex justify-between text-xs font-bold text-white mb-1">
+                                <span>Total Kandidat Pemain (n):</span>
+                                <span id="sim-perm-n-val" class="text-fcCyan text-base">6</span>
+                            </div>
+                            <input type="range" id="sim-perm-n" min="2" max="10" value="6" oninput="updatePermutasiSim()"
+                                class="w-full accent-fcCyan cursor-pointer h-2 bg-slate-900 rounded-lg">
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between text-xs font-bold text-white mb-1">
+                                <span>Jumlah Jabatan Berbeda (r):</span>
+                                <span id="sim-perm-r-val" class="text-fcCyan text-base">3</span>
+                            </div>
+                            <input type="range" id="sim-perm-r" min="1" max="6" value="3" oninput="updatePermutasiSim()"
+                                class="w-full accent-fcCyan cursor-pointer h-2 bg-slate-900 rounded-lg">
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-2 pt-2 text-center">
+                            <div class="bg-black/50 p-2 rounded-xl border border-fcCyan/40">
+                                <i class="fa-solid fa-c text-fcGold text-sm"></i>
+                                <p class="text-[11px] text-white font-bold mt-1">Slot 1: Kapten</p>
+                            </div>
+                            <div class="bg-black/50 p-2 rounded-xl border border-fcCyan/40">
+                                <i class="fa-solid fa-shield-halved text-fcCyan text-sm"></i>
+                                <p class="text-[11px] text-white font-bold mt-1">Slot 2: Wakil</p>
+                            </div>
+                            <div class="bg-black/50 p-2 rounded-xl border border-fcCyan/40">
+                                <i class="fa-solid fa-bullseye text-fcAccent text-sm"></i>
+                                <p class="text-[11px] text-white font-bold mt-1">Slot 3+: Spesialis</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-950/90 backdrop-blur rounded-2xl p-4 border border-sky-500/40 text-center space-y-1 mt-4">
+                        <p id="sim-perm-formula" class="font-mono text-xs sm:text-sm text-sky-300">P(6, 3) = 6! / (6 - 3)! = 6 × 5 × 4</p>
+                        <p class="font-sport font-extrabold text-3xl text-fcCyan pt-1">
+                            <span id="sim-perm-result">120</span> <span class="text-sm font-normal text-white">Susunan Jabatan</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- KONTEN SUB-MATERI 3: KOMBINASI -->
+            <div id="materi-kombinasi" class="sub-materi-content hidden grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-7 glass-panel rounded-3xl p-6 md:p-8 space-y-5">
+                    <div class="flex items-center space-x-3">
+                        <span class="px-3 py-1 rounded-lg bg-fcGold/20 text-fcGold font-sport font-bold text-sm">URUTAN TIDAK DIPERHATIKAN</span>
+                        <h3 class="font-sport font-bold text-2xl text-white uppercase">Kombinasi (<span class="text-fcGold">C(n, r)</span>)</h3>
+                    </div>
+                    <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                        <strong>Kombinasi</strong> adalah pemilihan <code class="text-fcGold">r</code> unsur dari <code class="text-fcGold">n</code> unsur yang tersedia <strong>TANPA MEMPERHATIKAN URUTAN</strong>. Memilih trio gelandang {Pedri, Gavi, De Jong} sama saja dengan {De Jong, Pedri, Gavi} karena mereka bermain bersama dalam satu grup.
+                    </p>
+                    <div class="p-4 rounded-2xl bg-slate-900/90 border border-slate-700 font-mono text-center">
+                        <p class="text-fcGold text-base sm:text-lg font-bold">C(n, r) = n! / [ r! × (n - r)! ]</p>
+                        <p class="text-xs text-slate-400 mt-1">Kata kunci: memilih tim, grup, skuad inti, berjabat tangan, kombinasi pemain</p>
+                    </div>
+                    <div class="bg-amber-950/40 border border-amber-500/30 rounded-2xl p-4 space-y-2">
+                        <h4 class="font-sport font-bold text-fcGold uppercase text-base flex items-center gap-2">
+                            <i class="fa-solid fa-people-group"></i> Studi Kasus FC 27: Memilih Trio Gelandang
+                        </h4>
+                        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                            Pelatih memiliki <strong>7 pemain gelandang</strong> bugar di bangku skuad dan ingin memilih <strong>3 gelandang</strong> untuk turun bersamaan di formasi 4-3-3. Berapa banyak kombinasi trio gelandang yang dapat dibentuk?
+                        </p>
+                        <p class="text-xs text-slate-300">
+                            Karena ketiganya sama-sama masuk skuad inti (urutan dipilih tidak berpengaruh), gunakan Kombinasi: <br>
+                            <strong class="text-fcGold">C(7, 3) = 7! / (3! × 4!) = (7 × 6 × 5) / (3 × 2 × 1) = 35 kombinasi skuad</strong>.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Simulasi Interaktif Kombinasi -->
+                <div class="lg:col-span-5 pitch-bg rounded-3xl p-6 border-2 border-amber-400/30 flex flex-col justify-between shadow-xl">
+                    <div class="space-y-4">
+                        <span class="bg-black/60 backdrop-blur px-3 py-1 rounded-full text-xs font-bold text-fcGold uppercase">
+                            <i class="fa-solid fa-sliders mr-1"></i> Simulator Skuad Starting XI C(n, r)
+                        </span>
+                        
+                        <div>
+                            <div class="flex justify-between text-xs font-bold text-white mb-1">
+                                <span>Pemain Tersedia di Skuad (n):</span>
+                                <span id="sim-comb-n-val" class="text-fcGold text-base">7</span>
+                            </div>
+                            <input type="range" id="sim-comb-n" min="2" max="11" value="7" oninput="updateKombinasiSim()"
+                                class="w-full accent-fcGold cursor-pointer h-2 bg-slate-900 rounded-lg">
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between text-xs font-bold text-white mb-1">
+                                <span>Pemain Dipilih Masuk Line-Up (r):</span>
+                                <span id="sim-comb-r-val" class="text-fcGold text-base">3</span>
+                            </div>
+                            <input type="range" id="sim-comb-r" min="1" max="7" value="3" oninput="updateKombinasiSim()"
+                                class="w-full accent-fcGold cursor-pointer h-2 bg-slate-900 rounded-lg">
+                        </div>
+
+                        <!-- Perbandingan Permutasi vs Kombinasi -->
+                        <div class="p-3 rounded-xl bg-black/50 border border-amber-400/30 text-xs text-slate-300">
+                            <i class="fa-solid fa-lightbulb text-fcGold mr-1"></i>
+                            <strong>Insight Pelatih:</strong> Nilai Kombinasi selalu lebih kecil atau sama dengan Permutasi karena urutan yang sama tidak dihitung ganda!
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-950/90 backdrop-blur rounded-2xl p-4 border border-amber-500/40 text-center space-y-1 mt-4">
+                        <p id="sim-comb-formula" class="font-mono text-xs sm:text-sm text-amber-300">C(7, 3) = 7! / (3! × 4!)</p>
+                        <p class="font-sport font-extrabold text-3xl text-fcGold pt-1">
+                            <span id="sim-comb-result">35</span> <span class="text-sm font-normal text-white">Kombinasi Tim</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CTA Lanjut ke Matchday -->
+            <div class="flex justify-end pt-2">
+                <button onclick="switchTab('latsol')" class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-fcAccent to-emerald-500 text-fcDark font-sport font-extrabold text-base uppercase tracking-wider shadow-lg shadow-fcAccent/20 hover:scale-[1.02] transition flex items-center space-x-2">
+                    <i class="fa-solid fa-futbol"></i>
+                    <span>Siap Bertanding: Masuk Matchday Challenge</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- UNSUR 3: LATIHAN SOAL (MATCHDAY PENALTY & TACTICAL CHALLENGE)         -->
+        <!-- ===================================================================== -->
+        <section id="section-latsol" class="tab-section hidden space-y-6">
+            <!-- Scoreboard Stadion -->
+            <div class="glass-panel rounded-2xl p-4 sm:p-5 border border-slate-700/80 flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center space-x-3 sm:space-x-5">
+                    <div class="flex items-center space-x-2">
+                        <div class="w-9 h-9 rounded-lg bg-fcAccent text-fcDark font-sport font-extrabold flex items-center justify-center">YOU</div>
+                        <span class="font-sport font-bold text-lg hidden sm:inline">GARUDA FC</span>
+                    </div>
+                    <div class="px-4 py-1.5 rounded-xl bg-slate-950 border border-slate-700 font-sport font-extrabold text-2xl tracking-widest flex items-center space-x-3">
+                        <span id="score-player" class="text-fcAccent">0</span>
+                        <span class="text-slate-500 text-base">-</span>
+                        <span id="score-ai" class="text-fcDanger">0</span>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <span class="font-sport font-bold text-lg hidden sm:inline">RIVAL UNITED</span>
+                        <div class="w-9 h-9 rounded-lg bg-rose-600 text-white font-sport font-extrabold flex items-center justify-center">RIV</div>
+                    </div>
+                </div>
+
+                <!-- Indikator Babak / Soal -->
+                <div class="flex items-center space-x-3">
+                    <div class="text-right">
+                        <span class="text-xs text-slate-400 block uppercase">Peluang Pertandingan</span>
+                        <span id="quiz-progress-text" class="font-sport font-bold text-base text-white">Babak 1 dari 6</span>
+                    </div>
+                    <div id="penalty-dots" class="flex space-x-1.5">
+                        <!-- Dots diisi via JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Arena Pertandingan (2 Kolom: Visual Gawang Penalti + Panel Soal Taktik) -->
+            <div id="quiz-arena" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+                <!-- Visualisasi Stadion & Gawang Penalti -->
+                <div class="lg:col-span-5 pitch-bg rounded-3xl p-5 border-2 border-emerald-400/40 relative overflow-hidden flex flex-col justify-between min-h-[300px] shadow-2xl">
+                    <!-- Badge Kategori Soal -->
+                    <div class="flex justify-between items-center z-10">
+                        <span id="quiz-topic-badge" class="px-3 py-1 rounded-full bg-black/70 border border-fcAccent/50 text-fcAccent font-sport font-bold text-xs uppercase tracking-wider">
+                            FAKTORIAL
+                        </span>
+                        <span id="quiz-difficulty-badge" class="px-3 py-1 rounded-full bg-black/70 text-fcGold font-sport font-bold text-xs uppercase">
+                            +5 OVR POINT
+                        </span>
+                    </div>
+
+                    <!-- Visual Gawang SVG & Kiper & Bola -->
+                    <div class="relative w-full h-56 flex flex-col items-center justify-between my-2 select-none">
+                        <!-- Gawang -->
+                        <div class="w-64 sm:w-72 h-24 border-t-4 border-x-4 border-white/90 rounded-t-lg bg-white/5 relative flex items-end justify-center shadow-[0_0_25px_rgba(255,255,255,0.2)]">
+                            <!-- Jaring Gawang -->
+                            <div class="absolute inset-0 opacity-20" style="background-image: radial-gradient(#fff 1px, transparent 1px); background-size: 8px 8px;"></div>
+                            <!-- Kiper -->
+                            <div id="goalkeeper-sprite" class="transition-all duration-500 mb-1 text-3xl text-amber-400 drop-shadow-lg z-10">
+                                <i class="fa-solid fa-hands-clapping"></i>
+                            </div>
+                        </div>
+
+                        <!-- Banner Notifikasi Gol / Gagal -->
+                        <div id="match-banner" class="hidden absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-30 px-6 py-2 rounded-2xl font-sport font-extrabold text-2xl sm:text-3xl uppercase tracking-widest shadow-2xl whitespace-nowrap">
+                            GOOOOOL!!
+                        </div>
+
+                        <!-- Bola Penalti -->
+                        <div id="soccer-ball" class="w-9 h-9 rounded-full bg-white text-slate-900 flex items-center justify-center text-xl shadow-xl z-20 transition-transform">
+                            <i class="fa-solid fa-futbol"></i>
+                        </div>
+                    </div>
+
+                    <!-- Koleksi Kartu Bintang yang Terbuka -->
+                    <div class="bg-slate-950/85 backdrop-blur rounded-2xl p-3 border border-slate-800 z-10">
+                        <div class="flex items-center justify-between text-xs mb-2">
+                            <span class="text-slate-400 font-bold uppercase"><i class="fa-solid fa-star text-fcGold mr-1"></i>Kartu Bintang Terkumpul</span>
+                            <span id="unlocked-count" class="text-fcAccent font-bold">0 / 6</span>
+                        </div>
+                        <div id="mini-cards-strip" class="grid grid-cols-6 gap-1.5">
+                            <!-- Slot kartu diisi via JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Panel Soal & Pilihan Taktik -->
+                <div class="lg:col-span-7 glass-panel rounded-3xl p-6 md:p-8 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center space-x-2 text-slate-400 text-xs uppercase font-bold tracking-wider mb-2">
+                            <i class="fa-solid fa-headset text-fcAccent"></i>
+                            <span>Instruksi Asisten Pelatih</span>
+                        </div>
+                        <h3 id="question-title" class="font-sport font-bold text-xl sm:text-2xl text-white mb-3">
+                            Situasi Pertandingan #1
+                        </h3>
+                        <p id="question-text" class="text-slate-200 text-sm sm:text-base leading-relaxed bg-slate-900/70 p-4 rounded-2xl border border-slate-800 mb-5">
+                            Memuat skenario pertandingan...
+                        </p>
+
+                        <!-- Opsi Jawaban -->
+                        <div id="options-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <!-- Tombol opsi diisi via JS -->
+                        </div>
+                    </div>
+
+                    <!-- Kotak Pembahasan Langkah demi Langkah (Muncul setelah menjawab) -->
+                    <div id="explanation-box" class="hidden mt-6 p-4 sm:p-5 rounded-2xl border transition-all">
+                        <div class="flex items-start space-x-3">
+                            <div id="explanation-icon" class="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5"></div>
+                            <div class="flex-1">
+                                <h4 id="explanation-status" class="font-sport font-bold text-lg uppercase"></h4>
+                                <p id="explanation-text" class="text-xs sm:text-sm text-slate-300 mt-1 leading-relaxed"></p>
+                            </div>
+                        </div>
+                        <div class="mt-4 flex justify-end">
+                            <button id="next-question-btn" onclick="nextQuestion()" class="px-5 py-2.5 rounded-xl bg-fcAccent text-fcDark font-sport font-extrabold text-sm uppercase tracking-wider hover:bg-emerald-400 transition flex items-center space-x-2">
+                                <span>Lanjut Babak Berikutnya</span>
+                                <i class="fa-solid fa-forward"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Layar Selesai Pertandingan (Muncul setelah 6 soal selesai) -->
+            <div id="quiz-completed-card" class="hidden glass-panel rounded-3xl p-8 text-center border border-fcGold/40 space-y-5">
+                <div class="w-20 h-20 mx-auto rounded-full bg-fcGold/20 border-2 border-fcGold flex items-center justify-center text-4xl text-fcGold animate-bounce">
+                    <i class="fa-solid fa-trophy"></i>
+                </div>
+                <h3 class="font-sport font-extrabold text-3xl sm:text-4xl text-white uppercase">Full Time! Peluit Panjang Berbunyi</h3>
+                <p class="text-slate-300 max-w-xl mx-auto text-sm sm:text-base">
+                    Pertandingan selesai dengan skor akhir <strong id="final-score-summary" class="text-fcAccent text-lg">0 - 0</strong>. Waktunya menghadiri konferensi pers pasca-pertandingan untuk mengevaluasi performa taktismu!
+                </p>
+                <div class="flex flex-wrap justify-center gap-4 pt-2">
+                    <button onclick="resetQuiz()" class="px-6 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-sport font-bold uppercase tracking-wider border border-slate-600 transition">
+                        <i class="fa-solid fa-rotate-right mr-2"></i>Ulangi Pertandingan
+                    </button>
+                    <button onclick="switchTab('refleksi')" class="px-6 py-3 rounded-xl bg-gradient-to-r from-fcGold to-amber-500 text-fcDark font-sport font-extrabold uppercase tracking-wider shadow-lg shadow-fcGold/25 transition">
+                        <i class="fa-solid fa-microphone-lines mr-2"></i>Masuk Ruang Refleksi
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- UNSUR 4: REFLEKSI (POST-MATCH INTERVIEW / EVALUASI DIRI)              -->
+        <!-- ===================================================================== -->
+        <section id="section-refleksi" class="tab-section hidden space-y-6">
+            <div class="glass-panel rounded-3xl p-6 md:p-8 border border-slate-700/80">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-5 mb-6">
+                    <div>
+                        <span class="text-xs font-bold text-fcGold uppercase tracking-widest">Post-Match Press Conference</span>
+                        <h2 class="font-sport font-extrabold text-3xl text-white uppercase mt-1">
+                            Evaluasi & Refleksi Manajer
+                        </h2>
+                    </div>
+                    <div class="flex items-center space-x-3 bg-slate-900/90 px-4 py-2.5 rounded-2xl border border-slate-700">
+                        <div class="text-right">
+                            <span class="text-[11px] text-slate-400 block uppercase">Rating Akhir</span>
+                            <span id="ref-ovr-badge" class="font-sport font-extrabold text-2xl text-fcAccent">75 OVR</span>
+                        </div>
+                        <i class="fa-solid fa-medal text-3xl text-fcGold"></i>
+                    </div>
+                </div>
+
+                <!-- Statistik Penguasaan Sub-Materi -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+                    <div class="bg-slate-900/80 rounded-2xl p-4 border border-slate-800">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="font-sport font-bold text-base text-fcAccent uppercase">Faktorial (n!)</span>
+                            <span id="stat-fak-text" class="text-xs font-bold text-white">0/2 Benar</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+                            <div id="stat-fak-bar" class="h-full bg-fcAccent transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-900/80 rounded-2xl p-4 border border-slate-800">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="font-sport font-bold text-base text-fcCyan uppercase">Permutasi P(n,r)</span>
+                            <span id="stat-perm-text" class="text-xs font-bold text-white">0/2 Benar</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+                            <div id="stat-perm-bar" class="h-full bg-fcCyan transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-900/80 rounded-2xl p-4 border border-slate-800">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="font-sport font-bold text-base text-fcGold uppercase">Kombinasi C(n,r)</span>
+                            <span id="stat-comb-text" class="text-xs font-bold text-white">0/2 Benar</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+                            <div id="stat-comb-bar" class="h-full bg-fcGold transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Umpan Balik Otomatis Asisten Pelatih -->
+                <div class="bg-gradient-to-r from-emerald-950/60 to-slate-900 border border-emerald-500/30 rounded-2xl p-5 mb-8 flex items-start space-x-4">
+                    <div class="w-12 h-12 rounded-xl bg-fcAccent/20 text-fcAccent flex items-center justify-center text-2xl flex-shrink-0">
+                        <i class="fa-solid fa-robot"></i>
+                    </div>
+                    <div>
+                        <h4 class="font-sport font-bold text-lg text-fcAccent uppercase">Analisis Asisten Pelatih AI</h4>
+                        <p id="coach-feedback-text" class="text-sm text-slate-300 mt-1 leading-relaxed">
+                            Kamu belum menyelesaikan seluruh sesi Matchday Challenge. Coba selesaikan ke-6 soal terlebih dahulu agar asisten pelatih bisa memberikan analisis taktik yang lengkap!
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Form Pertanyaan Refleksi Diri Siswa -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="space-y-4">
+                        <h3 class="font-sport font-bold text-xl text-white uppercase flex items-center gap-2">
+                            <i class="fa-solid fa-clipboard-question text-fcCyan"></i> Pertanyaan Refleksi Diri
+                        </h3>
+
+                        <!-- Self Assessment Skala Pemahaman -->
+                        <div class="bg-slate-900/70 p-4 rounded-2xl border border-slate-800 space-y-3">
+                            <label class="block text-sm font-medium text-slate-200">
+                                1. Seberapa percaya diri kamu membedakan kapan harus memakai <strong>Permutasi</strong> vs <strong>Kombinasi</strong>?
+                            </label>
+                            <div class="grid grid-cols-4 gap-2" id="confidence-buttons">
+                                <button type="button" onclick="selectConfidence(1, 'Masih Bingung')" class="conf-btn p-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs font-bold text-slate-300 hover:border-fcAccent transition text-center">
+                                    1 ⭐<span class="block text-[10px] font-normal mt-0.5">Bingung</span>
+                                </button>
+                                <button type="button" onclick="selectConfidence(2, 'Cukup Paham')" class="conf-btn p-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs font-bold text-slate-300 hover:border-fcAccent transition text-center">
+                                    2 ⭐⭐<span class="block text-[10px] font-normal mt-0.5">Cukup</span>
+                                </button>
+                                <button type="button" onclick="selectConfidence(3, 'Paham Baik')" class="conf-btn p-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs font-bold text-slate-300 hover:border-fcAccent transition text-center">
+                                    3 ⭐⭐⭐<span class="block text-[10px] font-normal mt-0.5">Paham</span>
+                                </button>
+                                <button type="button" onclick="selectConfidence(4, 'Sangat Menguasai')" class="conf-btn p-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs font-bold text-slate-300 hover:border-fcAccent transition text-center">
+                                    4 ⭐⭐⭐⭐<span class="block text-[10px] font-normal mt-0.5">Master</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Pertanyaan Terbuka 1 -->
+                        <div>
+                            <label class="block text-sm font-medium text-slate-200 mb-1.5">
+                                2. Menurutmu, apa perbedaan paling mencolok antara Permutasi dan Kombinasi dalam menyusun strategi tim?
+                            </label>
+                            <textarea id="ref-q1" rows="3" placeholder="Tuliskan pemahamanmu dengan bahasamu sendiri..."
+                                class="w-full bg-slate-900/90 border border-slate-700 rounded-xl p-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-fcAccent"></textarea>
+                        </div>
+
+                        <!-- Pertanyaan Terbuka 2 -->
+                        <div>
+                            <label class="block text-sm font-medium text-slate-200 mb-1.5">
+                                3. Bagian mana yang masih terasa sulit dan ingin kamu latih lagi?
+                            </label>
+                            <textarea id="ref-q2" rows="2" placeholder="Contoh: Menghitung penyederhanaan faktorial yang angkanya besar..."
+                                class="w-full bg-slate-900/90 border border-slate-700 rounded-xl p-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-fcAccent"></textarea>
+                        </div>
+
+                        <div class="flex flex-wrap gap-3 pt-1">
+                            <button onclick="generateReflectionReport()" class="px-5 py-3 rounded-xl bg-fcAccent text-fcDark font-sport font-extrabold text-sm uppercase tracking-wider hover:bg-emerald-400 transition flex items-center space-x-2">
+                                <i class="fa-solid fa-file-signature"></i>
+                                <span>Simpan & Buat Laporan Refleksi</span>
+                            </button>
+                            <button onclick="copyReflectionReport()" id="copy-report-btn" class="hidden px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-sport font-bold text-sm uppercase tracking-wider border border-slate-600 transition flex items-center space-x-2">
+                                <i class="fa-solid fa-copy"></i>
+                                <span>Salin Teks Laporan</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Preview Kartu Rapor / Laporan Refleksi Siswa -->
+                    <div class="bg-slate-950/90 rounded-2xl p-5 border border-slate-800 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-3">
+                                <span class="font-sport font-bold text-fcGold uppercase tracking-wider text-sm">
+                                    <i class="fa-solid fa-id-card mr-1.5"></i>Ringkasan Rapor Manajer
+                                </span>
+                                <span id="report-date" class="text-xs text-slate-500"></span>
+                            </div>
+                            <pre id="reflection-output" class="whitespace-pre-wrap font-sans text-xs sm:text-sm text-slate-300 leading-relaxed bg-slate-900/60 p-4 rounded-xl border border-slate-800/80 min-h-[220px]">Isi pertanyaan refleksi di samping lalu klik "Simpan & Buat Laporan Refleksi" untuk merangkum hasil belajarmu agar siap dikumpulkan ke guru.</pre>
+                        </div>
+                        <div id="copy-toast" class="hidden mt-3 text-center text-xs font-bold text-fcAccent bg-fcAccent/10 border border-fcAccent/30 py-2 rounded-xl">
+                            <i class="fa-solid fa-check-circle mr-1"></i> Laporan refleksi berhasil disalin ke clipboard!
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-800/80 py-5 text-center text-xs text-slate-500">
+        <p>FC 27: Tactical Math Academy • Media Pembelajaran Interaktif Matematika SMA Kelas XII (Kaidah Pencacahan)</p>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT LOGIC & AUDIO ENGINE                                       -->
+    <!-- ===================================================================== -->
+    <script>
+        // --- 1. STATE APLIKASI ---
+        const state = {
+            managerName: "COACH GARUDA",
+            ovr: 75,
+            soundEnabled: true,
+            currentQuestionIndex: 0,
+            scorePlayer: 0,
+            scoreAI: 0,
+            answeredQuestions: [], // { index, topic, correct, selectedOption }
+            confidenceLevel: null,
+            confidenceLabel: "Belum dipilih"
+        };
+
+        // Bank Soal Bertema Sepak Bola FC 27 (2 Faktorial, 2 Permutasi, 2 Kombinasi)
+        const questions = [
+            {
+                id: 1,
+                topic: "FAKTORIAL",
+                topicKey: "fak",
+                title: "Adu Penalti Final Piala Champions",
+                text: "Manajer telah menunjuk 4 eksekutor utama (Haaland, De Bruyne, Foden, Rodri) untuk mengambil tendangan penalti secara bergiliran dari urutan ke-1 sampai ke-4. Berapa banyak susunan urutan penendang yang dapat dibentuk?",
+                options: [
+                    { label: "A", value: "16 susunan" },
+                    { label: "B", value: "24 susunan" },
+                    { label: "C", value: "12 susunan" },
+                    { label: "D", value: "4 susunan" }
+                ],
+                correctIndex: 1,
+                starCard: { name: "HAALAND", rating: 94, pos: "ST" },
+                explanation: "Menyusun 4 pemain untuk 4 urutan berbeda menggunakan konsep Faktorial: 4! = 4 × 3 × 2 × 1 = 24 susunan urutan penendang."
+            },
+            {
+                id: 2,
+                topic: "PERMUTASI",
+                topicKey: "perm",
+                title: "Penunjukan Kepemimpinan Skuad",
+                text: "Dari 5 pemain senior yang berada di lapangan, pelatih akan memilih 2 pemain untuk jabatan spesifik: satu orang sebagai Kapten Utama dan satu orang lagi sebagai Wakil Kapten. Berapa banyak cara pemilihan tersebut?",
+                options: [
+                    { label: "A", value: "10 cara" },
+                    { label: "B", value: "25 cara" },
+                    { label: "C", value: "20 cara" },
+                    { label: "D", value: "15 cara" }
+                ],
+                correctIndex: 2,
+                starCard: { name: "BELLINGHAM", rating: 92, pos: "CAM" },
+                explanation: "Karena jabatan Kapten dan Wakil Kapten memiliki kedudukan berbeda (urutan diperhatikan), gunakan Permutasi P(5, 2) = 5! / (5 - 2)! = 5 × 4 = 20 cara."
+            },
+            {
+                id: 3,
+                topic: "KOMBINASI",
+                topicKey: "comb",
+                title: "Formasi Trio Penyerang (4-3-3)",
+                text: "Garuda FC memiliki 6 penyerang sayap dan striker di daftar skuad. Pelatih ingin memilih 3 penyerang untuk diturunkan bersama sebagai lini depan utama. Berapa banyak kombinasi trio penyerang yang bisa dipilih?",
+                options: [
+                    { label: "A", value: "20 kombinasi" },
+                    { label: "B", value: "120 kombinasi" },
+                    { label: "C", value: "18 kombinasi" },
+                    { label: "D", value: "30 kombinasi" }
+                ],
+                correctIndex: 0,
+                starCard: { name: "VINÍCIUS JR", rating: 93, pos: "LW" },
+                explanation: "Ketiga pemain dipilih masuk ke dalam satu grup lini depan tanpa memperhatikan urutan pemilihan, sehingga menggunakan Kombinasi: C(6, 3) = 6! / (3! × 3!) = (6 × 5 × 4) / (3 × 2 × 1) = 20 kombinasi."
+            },
+            {
+                id: 4,
+                topic: "FAKTORIAL",
+                topicKey: "fak",
+                title: "Sesi Foto Skuad Juara",
+                text: "Sebanyak 6 pemain bintang berbaris sejajar dalam satu baris lurus untuk sesi foto trofi juara setelah pertandingan usai. Berapa banyak formasi berdiri berjajar yang berbeda dapat mereka bentuk?",
+                options: [
+                    { label: "A", value: "36 formasi" },
+                    { label: "B", value: "120 formasi" },
+                    { label: "C", value: "720 formasi" },
+                    { label: "D", value: "360 formasi" }
+                ],
+                correctIndex: 2,
+                starCard: { name: "MBAPPÉ", rating: 95, pos: "ST" },
+                explanation: "Menyusun seluruh 6 pemain dalam satu barisan lurus adalah permutasi semua unsur: 6! = 6 × 5 × 4 × 3 × 2 × 1 = 720 formasi."
+            },
+            {
+                id: 5,
+                topic: "PERMUTASI",
+                topicKey: "perm",
+                title: "Klasemen Podium Liga Utama",
+                text: "Sebanyak 8 klub papan atas bersaing memperebutkan gelar Juara 1, Runner-up (Juara 2), dan Peringkat 3 di akhir musim. Berapa banyak susunan juara 1, 2, dan 3 yang mungkin terjadi?",
+                options: [
+                    { label: "A", value: "56 susunan" },
+                    { label: "B", value: "336 susunan" },
+                    { label: "C", value: "24 susunan" },
+                    { label: "D", value: "512 susunan" }
+                ],
+                correctIndex: 1,
+                starCard: { name: "RODRI", rating: 91, pos: "CDM" },
+                explanation: "Peringkat Juara 1, 2, dan 3 jelas memperhatikan urutan! Maka gunakan Permutasi P(8, 3) = 8! / (8 - 3)! = 8 × 7 × 6 = 336 susunan."
+            },
+            {
+                id: 6,
+                topic: "KOMBINASI",
+                topicKey: "comb",
+                title: "Duet Bek Tengah (Center Back)",
+                text: "Menjelang laga tandang yang berat, manajer memiliki 5 pemain bek tengah dan harus memilih 2 bek terbaik untuk berduet menjaga jantung pertahanan. Berapa banyak pasangan duet bek yang bisa dibentuk?",
+                options: [
+                    { label: "A", value: "20 pasangan" },
+                    { label: "B", value: "25 pasangan" },
+                    { label: "C", value: "10 pasangan" },
+                    { label: "D", value: "15 pasangan" }
+                ],
+                correctIndex: 2,
+                starCard: { name: "VAN DIJK", rating: 90, pos: "CB" },
+                explanation: "Memilih 2 bek untuk berduet bersama tidak memperhatikan urutan (duet A & B sama dengan B & A). Gunakan Kombinasi C(5, 2) = 5! / (2! × 3!) = (5 × 4) / 2 = 10 pasangan."
+            }
+        ];
+
+        // --- 2. AUDIO ENGINE DENGAN TONE.JS ---
+        let synth = null;
+        function playSFX(type) {
+            if (!state.soundEnabled) return;
+            try {
+                if (!synth) {
+                    synth = new Tone.PolySynth(Tone.Synth).toDestination();
+                    synth.volume.value = -8;
+                }
+                if (Tone.context.state !== 'running') {
+                    Tone.start();
+                }
+                const now = Tone.now();
+                if (type === 'click') {
+                    synth.triggerAttackRelease("C5", "32n", now);
+                } else if (type === 'goal') {
+                    // Fanfare Gol
+                    synth.triggerAttackRelease(["C4", "E4", "G4"], "8n", now);
+                    synth.triggerAttackRelease(["C5", "E5", "G5"], "4n", now + 0.15);
+                } else if (type === 'miss') {
+                    // Suara gagal / tiang gawang
+                    synth.triggerAttackRelease(["Eb3", "A2"], "4n", now);
+                }
+            } catch (e) {
+                // Abaikan jika browser memblokir autoplay audio
+            }
+        }
+
+        function toggleAudio() {
+            state.soundEnabled = !state.soundEnabled;
+            const icon = document.getElementById('sound-icon');
+            if (state.soundEnabled) {
+                icon.className = "fa-solid fa-volume-high text-fcAccent";
+                playSFX('click');
+            } else {
+                icon.className = "fa-solid fa-volume-xmark text-slate-500";
+            }
+        }
+
+        // --- 3. NAVIGASI TAB UTAMA ---
+        function switchTab(tabId) {
+            playSFX('click');
+            // Sembunyikan semua section
+            document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+            document.getElementById(`section-${tabId}`).classList.remove('hidden');
+
+            // Update style tombol navigasi
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-fcAccent', 'text-fcDark', 'shadow-lg', 'shadow-fcAccent/20');
+                btn.classList.add('bg-slate-800/70', 'text-slate-300');
+            });
+            const activeBtn = document.getElementById(`nav-${tabId}`);
+            activeBtn.classList.remove('bg-slate-800/70', 'text-slate-300');
+            activeBtn.classList.add('bg-fcAccent', 'text-fcDark', 'shadow-lg', 'shadow-fcAccent/20');
+
+            if (tabId === 'refleksi') {
+                updateReflectionStats();
+            }
+        }
+
+        function updateManagerName(val) {
+            const cleanName = val.trim().toUpperCase() || "COACH GARUDA";
+            state.managerName = cleanName;
+            document.getElementById('display-manager-name').textContent = cleanName;
+        }
+
+        // --- 4. SIMULATOR INTERAKTIF DI MENU MATERI ---
+        function factorial(num) {
+            if (num <= 1) return 1;
+            let res = 1;
+            for (let i = 2; i <= num; i++) res *= i;
+            return res;
+        }
+
+        function switchSubMateri(sub) {
+            playSFX('click');
+            document.querySelectorAll('.sub-materi-content').forEach(el => {
+                el.classList.add('hidden');
+                el.classList.remove('grid');
+            });
+            const target = document.getElementById(`materi-${sub}`);
+            target.classList.remove('hidden');
+            target.classList.add('grid');
+
+            document.querySelectorAll('.sub-materi-btn').forEach(btn => {
+                btn.classList.remove('bg-fcAccent', 'bg-fcCyan', 'bg-fcGold', 'text-fcDark');
+                btn.classList.add('text-slate-400');
+            });
+
+            const activeBtn = document.getElementById(`sub-btn-${sub}`);
+            activeBtn.classList.remove('text-slate-400');
+            activeBtn.classList.add('text-fcDark');
+            if (sub === 'faktorial') activeBtn.classList.add('bg-fcAccent');
+            if (sub === 'permutasi') activeBtn.classList.add('bg-fcCyan');
+            if (sub === 'kombinasi') activeBtn.classList.add('bg-fcGold');
+        }
+
+        function updateFaktorialSim(n) {
+            n = parseInt(n);
+            document.getElementById('sim-fak-n-val').textContent = n;
+            const res = factorial(n);
+            let terms = [];
+            for (let i = n; i >= 1; i--) terms.push(i);
+            document.getElementById('sim-fak-formula').textContent = `${n}! = ${terms.join(' × ')}`;
+            document.getElementById('sim-fak-result').textContent = res.toLocaleString('id-ID');
+
+            // Render jersey pemain
+            const jerseyContainer = document.getElementById('sim-fak-jerseys');
+            jerseyContainer.innerHTML = '';
+            const shirtNumbers = [7, 10, 11, 8, 9, 5, 20, 17];
+            for (let i = 0; i < n; i++) {
+                jerseyContainer.innerHTML += `
+                    <div class="w-10 h-11 rounded-xl bg-slate-900/90 border border-fcAccent/60 flex flex-col items-center justify-center shadow">
+                        <i class="fa-solid fa-shirt text-fcAccent text-xs"></i>
+                        <span class="font-sport font-bold text-xs text-white">#${shirtNumbers[i]}</span>
+                    </div>
+                `;
+            }
+        }
+
+        function updatePermutasiSim() {
+            const nSlider = document.getElementById('sim-perm-n');
+            const rSlider = document.getElementById('sim-perm-r');
+            let n = parseInt(nSlider.value);
+            rSlider.max = n;
+            let r = parseInt(rSlider.value);
+            if (r > n) { r = n; rSlider.value = n; }
+
+            document.getElementById('sim-perm-n-val').textContent = n;
+            document.getElementById('sim-perm-r-val').textContent = r;
+
+            const res = factorial(n) / factorial(n - r);
+            document.getElementById('sim-perm-formula').textContent = `P(${n}, ${r}) = ${n}! / (${n} - ${r})!`;
+            document.getElementById('sim-perm-result').textContent = res.toLocaleString('id-ID');
+        }
+
+        function updateKombinasiSim() {
+            const nSlider = document.getElementById('sim-comb-n');
+            const rSlider = document.getElementById('sim-comb-r');
+            let n = parseInt(nSlider.value);
+            rSlider.max = n;
+            let r = parseInt(rSlider.value);
+            if (r > n) { r = n; rSlider.value = n; }
+
+            document.getElementById('sim-comb-n-val').textContent = n;
+            document.getElementById('sim-comb-r-val').textContent = r;
+
+            const res = factorial(n) / (factorial(r) * factorial(n - r));
+            document.getElementById('sim-comb-formula').textContent = `C(${n}, ${r}) = ${n}! / (${r}! × ${n - r}!)`;
+            document.getElementById('sim-comb-result').textContent = res.toLocaleString('id-ID');
+        }
+
+        // --- 5. GAME ENGINE: MATCHDAY PENALTY & TACTICAL CHALLENGE ---
+        function initQuizUI() {
+            renderPenaltyDots();
+            renderMiniCards();
+            loadQuestion(state.currentQuestionIndex);
+        }
+
+        function renderPenaltyDots() {
+            const dotsEl = document.getElementById('penalty-dots');
+            dotsEl.innerHTML = '';
+            questions.forEach((q, idx) => {
+                const answered = state.answeredQuestions.find(a => a.index === idx);
+                let colorClass = "bg-slate-700 border-slate-600";
+                if (answered) {
+                    colorClass = answered.correct ? "bg-fcAccent border-fcAccent shadow-[0_0_8px_#00ff87]" : "bg-fcDanger border-fcDanger";
+                } else if (idx === state.currentQuestionIndex) {
+                    colorClass = "bg-fcGold border-fcGold animate-pulse";
+                }
+                dotsEl.innerHTML += `<span class="w-3 h-3 rounded-full border ${colorClass}"></span>`;
+            });
+        }
+
+        function renderMiniCards() {
+            const strip = document.getElementById('mini-cards-strip');
+            strip.innerHTML = '';
+            let unlockedCount = 0;
+
+            questions.forEach((q, idx) => {
+                const answered = state.answeredQuestions.find(a => a.index === idx);
+                if (answered && answered.correct) {
+                    unlockedCount++;
+                    strip.innerHTML += `
+                        <div class="fut-card-unlocked rounded-lg p-1.5 text-center animate-goal-pop" title="${q.starCard.name} (${q.starCard.rating})">
+                            <span class="block font-sport font-extrabold text-xs text-fcAccent leading-none">${q.starCard.rating}</span>
+                            <span class="block text-[9px] font-bold text-white truncate mt-0.5">${q.starCard.name}</span>
+                        </div>
+                    `;
+                } else {
+                    strip.innerHTML += `
+                        <div class="rounded-lg p-1.5 bg-slate-900 border border-slate-800 text-center opacity-50">
+                            <i class="fa-solid fa-lock text-[10px] text-slate-500"></i>
+                            <span class="block text-[9px] text-slate-600">???</span>
+                        </div>
+                    `;
+                }
+            });
+            document.getElementById('unlocked-count').textContent = `${unlockedCount} / ${questions.length}`;
+        }
+
+        function loadQuestion(index) {
+            if (index >= questions.length) {
+                showQuizComplete();
+                return;
+            }
+
+            const q = questions[index];
+            document.getElementById('quiz-progress-text').textContent = `Babak ${index + 1} dari ${questions.length}`;
+            document.getElementById('quiz-topic-badge').textContent = q.topic;
+            document.getElementById('question-title').textContent = `Skenario #${index + 1}: ${q.title}`;
+            document.getElementById('question-text').textContent = q.text;
+
+            // Reset Visual Penalti
+            const ball = document.getElementById('soccer-ball');
+            ball.className = "w-9 h-9 rounded-full bg-white text-slate-900 flex items-center justify-center text-xl shadow-xl z-20 transition-transform";
+            const gk = document.getElementById('goalkeeper-sprite');
+            gk.style.transform = "translateX(0px) rotate(0deg)";
+            document.getElementById('match-banner').classList.add('hidden');
+            document.getElementById('explanation-box').classList.add('hidden');
+
+            // Render Opsi Jawaban
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+            q.options.forEach((opt, optIdx) => {
+                optionsContainer.innerHTML += `
+                    <button onclick="handleAnswer(${optIdx})" id="opt-btn-${optIdx}"
+                        class="option-btn flex items-center space-x-3 p-4 rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700 hover:border-fcAccent text-left transition group">
+                        <span class="w-9 h-9 rounded-xl bg-slate-800 group-hover:bg-fcAccent group-hover:text-fcDark font-sport font-extrabold text-base flex items-center justify-center text-fcAccent transition">
+                            ${opt.label}
+                        </span>
+                        <span class="font-semibold text-sm sm:text-base text-white">${opt.value}</span>
+                    </button>
+                `;
+            });
+        }
+
+        function handleAnswer(selectedIndex) {
+            // Cegah klik ganda
+            if (state.answeredQuestions.some(a => a.index === state.currentQuestionIndex)) return;
+
+            const q = questions[state.currentQuestionIndex];
+            const isCorrect = selectedIndex === q.correctIndex;
+
+            // Simpan riwayat jawaban
+            state.answeredQuestions.push({
+                index: state.currentQuestionIndex,
+                topicKey: q.topicKey,
+                correct: isCorrect
+            });
+
+            // Nonaktifkan semua tombol opsi & beri warna
+            document.querySelectorAll('.option-btn').forEach((btn, idx) => {
+                btn.disabled = true;
+                btn.classList.remove('hover:bg-slate-800', 'hover:border-fcAccent');
+                if (idx === q.correctIndex) {
+                    btn.classList.add('bg-emerald-950/80', 'border-fcAccent', 'ring-2', 'ring-fcAccent/40');
+                } else if (idx === selectedIndex && !isCorrect) {
+                    btn.classList.add('bg-rose-950/80', 'border-fcDanger');
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+
+            // Animasi Tendangan Penalti & Kiper
+            const ball = document.getElementById('soccer-ball');
+            const gk = document.getElementById('goalkeeper-sprite');
+            const banner = document.getElementById('match-banner');
+
+            if (isCorrect) {
+                playSFX('goal');
+                state.scorePlayer++;
+                state.ovr = Math.min(99, state.ovr + 4);
+                ball.classList.add('anim-shoot-right');
+                gk.style.transform = "translateX(-65px) rotate(-35deg)";
+                
+                banner.textContent = `GOOOOOL! +1 KARTU ${q.starCard.name}`;
+                banner.className = "absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-30 px-5 py-2 rounded-2xl bg-fcAccent text-fcDark font-sport font-extrabold text-lg sm:text-2xl uppercase tracking-wider shadow-2xl animate-goal-pop whitespace-nowrap";
+            } else {
+                playSFX('miss');
+                state.scoreAI++;
+                ball.classList.add('anim-shoot-center');
+                gk.style.transform = "translateX(0px) scale(1.25)";
+
+                banner.textContent = "DITEPIS KIPER! PELUANG GAGAL";
+                banner.className = "absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-30 px-5 py-2 rounded-2xl bg-fcDanger text-white font-sport font-extrabold text-lg sm:text-xl uppercase tracking-wider shadow-2xl animate-goal-pop whitespace-nowrap";
+            }
+
+            // Update Scoreboard & OVR
+            document.getElementById('score-player').textContent = state.scorePlayer;
+            document.getElementById('score-ai').textContent = state.scoreAI;
+            document.getElementById('header-ovr').textContent = state.ovr;
+            document.getElementById('card-ovr').textContent = state.ovr;
+
+            renderPenaltyDots();
+            renderMiniCards();
+
+            // Tampilkan Kotak Pembahasan
+            const expBox = document.getElementById('explanation-box');
+            const expIcon = document.getElementById('explanation-icon');
+            const expStatus = document.getElementById('explanation-status');
+            const expText = document.getElementById('explanation-text');
+            const nextBtn = document.getElementById('next-question-btn');
+
+            expBox.classList.remove('hidden', 'bg-emerald-950/50', 'border-fcAccent/40', 'bg-rose-950/50', 'border-fcDanger/40');
+            if (isCorrect) {
+                expBox.classList.add('bg-emerald-950/50', 'border-fcAccent/40');
+                expIcon.className = "w-8 h-8 rounded-lg bg-fcAccent/20 text-fcAccent flex items-center justify-center flex-shrink-0 mt-0.5";
+                expIcon.innerHTML = '<i class="fa-solid fa-check"></i>';
+                expStatus.className = "font-sport font-bold text-lg uppercase text-fcAccent";
+                expStatus.textContent = "Taktik Tepat! Gol Tercipta";
+            } else {
+                expBox.classList.add('bg-rose-950/50', 'border-fcDanger/40');
+                expIcon.className = "w-8 h-8 rounded-lg bg-fcDanger/20 text-fcDanger flex items-center justify-center flex-shrink-0 mt-0.5";
+                expIcon.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+                expStatus.className = "font-sport font-bold text-lg uppercase text-fcDanger";
+                expStatus.textContent = "Kurang Tepat! Evaluasi Taktik:";
+            }
+
+            expText.textContent = q.explanation;
+            nextBtn.innerHTML = state.currentQuestionIndex === questions.length - 1
+                ? '<span>Lihat Hasil Akhir Pertandingan</span><i class="fa-solid fa-flag-checkered"></i>'
+                : '<span>Lanjut Babak Berikutnya</span><i class="fa-solid fa-forward"></i>';
+        }
+
+        function nextQuestion() {
+            playSFX('click');
+            state.currentQuestionIndex++;
+            loadQuestion(state.currentQuestionIndex);
+        }
+
+        function showQuizComplete() {
+            document.getElementById('quiz-arena').classList.add('hidden');
+            const compCard = document.getElementById('quiz-completed-card');
+            compCard.classList.remove('hidden');
+            document.getElementById('final-score-summary').textContent = `GARUDA FC ${state.scorePlayer} - ${state.scoreAI} RIVAL UNITED`;
+            updateReflectionStats();
+        }
+
+        function resetQuiz() {
+            playSFX('click');
+            state.currentQuestionIndex = 0;
+            state.scorePlayer = 0;
+            state.scoreAI = 0;
+            state.answeredQuestions = [];
+            state.ovr = 75;
+
+            document.getElementById('score-player').textContent = "0";
+            document.getElementById('score-ai').textContent = "0";
+            document.getElementById('header-ovr').textContent = "75";
+            document.getElementById('card-ovr').textContent = "75";
+
+            document.getElementById('quiz-completed-card').classList.add('hidden');
+            document.getElementById('quiz-arena').classList.remove('hidden');
+            initQuizUI();
+        }
+
+        // --- 6. REFLEKSI & EVALUASI DIRI ---
+        function updateReflectionStats() {
+            document.getElementById('ref-ovr-badge').textContent = `${state.ovr} OVR`;
+            
+            const topics = ['fak', 'perm', 'comb'];
+            topics.forEach(t => {
+                const total = questions.filter(q => q.topicKey === t).length;
+                const correct = state.answeredQuestions.filter(a => a.topicKey === t && a.correct).length;
+                const pct = Math.round((correct / total) * 100);
+
+                document.getElementById(`stat-${t}-text`).textContent = `${correct}/${total} Benar (${pct}%)`;
+                document.getElementById(`stat-${t}-bar`).style.width = `${pct}%`;
+            });
+
+            // Feedback Dinamis Asisten Pelatih
+            const feedbackEl = document.getElementById('coach-feedback-text');
+            if (state.answeredQuestions.length === 0) {
+                feedbackEl.textContent = "Kamu belum memainkan pertandingan di tab Matchday. Selesaikan 6 soal taktik di sana untuk mendapatkan analisis statistik penguasaan materimu!";
+            } else if (state.scorePlayer >= 5) {
+                feedbackEl.textContent = `Luar biasa, ${state.managerName}! Kamu memenangkan pertandingan dengan skor ${state.scorePlayer}-${state.scoreAI}. Kamu sangat tajam membedakan kapan urutan diperhatikan (Permutasi/Faktorial) dan kapan memilih grup skuad (Kombinasi). Pertahankan gelar juara ini!`;
+            } else if (state.scorePlayer >= 3) {
+                feedbackEl.textContent = `Performa cukup solid, ${state.managerName} (Skor ${state.scorePlayer}-${state.scoreAI}). Kamu sudah memahami dasar perhitungannya, namun perhatikan kembali kata kunci soal seperti "jabatan/peringkat" (Permutasi) versus "memilih tim/duet" (Kombinasi).`;
+            } else {
+                feedbackEl.textContent = `Jangan menyerah, ${state.managerName}! Setiap manajer hebat belajar dari kekalahan (${state.scorePlayer}-${state.scoreAI}). Kembalilah sejenak ke Papan Taktik (Tab 2 Materi) untuk mencoba simulator interaktif sebelum mengulang pertandingan.`;
+            }
+        }
+
+        function selectConfidence(level, label) {
+            playSFX('click');
+            state.confidenceLevel = level;
+            state.confidenceLabel = `${level}/4 (${label})`;
+            document.querySelectorAll('.conf-btn').forEach((btn, idx) => {
+                btn.classList.remove('bg-fcAccent/20', 'border-fcAccent', 'text-fcAccent');
+                btn.classList.add('bg-slate-800', 'border-slate-700', 'text-slate-300');
+                if (idx + 1 === level) {
+                    btn.classList.remove('bg-slate-800', 'border-slate-700', 'text-slate-300');
+                    btn.classList.add('bg-fcAccent/20', 'border-fcAccent', 'text-fcAccent');
+                }
+            });
+        }
+
+        function generateReflectionReport() {
+            playSFX('goal');
+            const q1 = document.getElementById('ref-q1').value.trim() || "(Belum diisi)";
+            const q2 = document.getElementById('ref-q2').value.trim() || "(Belum diisi)";
+            const today = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+            document.getElementById('report-date').textContent = today;
+
+            const fakScore = state.answeredQuestions.filter(a => a.topicKey === 'fak' && a.correct).length;
+            const permScore = state.answeredQuestions.filter(a => a.topicKey === 'perm' && a.correct).length;
+            const combScore = state.answeredQuestions.filter(a => a.topicKey === 'comb' && a.correct).length;
+
+            const reportText = 
+`=== LAPORAN REFLEKSI FC 27: TACTICAL MATH ===
+Nama Manajer/Siswa : ${state.managerName}
+Tanggal            : ${today}
+Skor Matchday      : Garuda FC ${state.scorePlayer} - ${state.scoreAI} Rival United (Rating: ${state.ovr} OVR)
+
+[STATISTIK PENGUASAAN MATERI]
+• Faktorial (n!)    : ${fakScore}/2 Benar
+• Permutasi P(n,r)  : ${permScore}/2 Benar
+• Kombinasi C(n,r)  : ${combScore}/2 Benar
+
+[EVALUASI DIRI SISWA]
+• Tingkat Kepercayaan Diri : ${state.confidenceLabel}
+• Perbedaan Permutasi vs Kombinasi menurut saya:
+  "${q1}"
+• Tantangan / Materi yang ingin dilatih lagi:
+  "${q2}"
+=============================================`;
+
+            document.getElementById('reflection-output').textContent = reportText;
+            document.getElementById('copy-report-btn').classList.remove('hidden');
+        }
+
+        function copyReflectionReport() {
+            const text = document.getElementById('reflection-output').textContent;
+            const tempTextarea = document.createElement('textarea');
+            tempTextarea.value = text;
+            document.body.appendChild(tempTextarea);
+            tempTextarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempTextarea);
+
+            playSFX('click');
+            const toast = document.getElementById('copy-toast');
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 3000);
+        }
+
+        // --- INISIALISASI SAAT HALAMAN DIMUAT ---
+        window.onload = function() {
+            updateFaktorialSim(5);
+            updatePermutasiSim();
+            updateKombinasiSim();
+            initQuizUI();
+        };
+    </script>
+</body>
+</html>
